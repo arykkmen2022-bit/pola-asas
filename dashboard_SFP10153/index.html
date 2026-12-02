@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard SFP10153 – Pola Asas Pakaian</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1a3c5e;
+      --accent:  #2f80ed;
+      --green:   #27ae60;
+      --red:     #e74c3c;
+      --yellow:  #f39c12;
+      --bg:      #f0f4f8;
+      --card:    #ffffff;
+      --border:  #dde3ea;
+      --text:    #1f2328;
+      --muted:   #57606a;
+      --radius:  10px;
+    }
+
+    /* ── DARK MODE ── */
+    [data-theme="dark"] {
+      --primary: #2563a8;
+      --accent:  #60a5fa;
+      --green:   #34d399;
+      --red:     #f87171;
+      --yellow:  #fbbf24;
+      --bg:      #0f172a;
+      --card:    #1e293b;
+      --border:  #334155;
+      --text:    #e2e8f0;
+      --muted:   #94a3b8;
+    }
+    [data-theme="dark"] nav { background: #1e293b; }
+    [data-theme="dark"] nav button { color: var(--muted); }
+    [data-theme="dark"] .modul-tabs button { background: #1e293b; color: var(--muted); }
+    [data-theme="dark"] .modul-tabs button.active { background: var(--accent); color: #0f172a; }
+    [data-theme="dark"] .kuiz-q { background: #0f172a; }
+    [data-theme="dark"] .kuiz-q label { background: #1e293b; }
+    [data-theme="dark"] .kuiz-q label:hover { background: #2d3f5e; }
+    [data-theme="dark"] .kuiz-q .explanation { background: #1e293b; }
+    [data-theme="dark"] .step-box { background: #1e3a5f; }
+    [data-theme="dark"] .tip-box { background: #2d2a0f; }
+    [data-theme="dark"] .result-item { background: #1e3a5f; border-color: #3b5a8a; }
+    [data-theme="dark"] .g-info-card { background: #1e293b; }
+    [data-theme="dark"] tr:nth-child(even) td { background: #263044; }
+    [data-theme="dark"] th { background: #2563a8; }
+    [data-theme="dark"] .prog-card { background: #0f172a; }
+    [data-theme="dark"] .btn-outline { background: #1e293b; color: var(--accent); }
+    [data-theme="dark"] .btn-outline:hover { background: #263044; }
+    [data-theme="dark"] .kalc-form input { background: #1e293b; color: var(--text); border-color: var(--border); }
+    [data-theme="dark"] .progress-bar-wrap { background: #334155; }
+
+    /* ── DARK MODE TOGGLE ── */
+    .dark-toggle { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 0 20px; flex-shrink: 0; }
+    .toggle-track { width: 44px; height: 24px; background: #cbd5e1; border-radius: 12px; position: relative; cursor: pointer; transition: background .2s; border: none; outline: none; }
+    .toggle-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
+    [data-theme="dark"] .toggle-track { background: var(--accent); }
+    [data-theme="dark"] .toggle-track::after { transform: translateX(20px); }
+    .toggle-label { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+    /* ── BADGE PENCAPAIAN ── */
+    .badge-section { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .achievement { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--card); min-width: 90px; flex: 1; text-align: center; transition: border-color .2s; }
+    .achievement.earned { border-color: var(--yellow); background: #fefce8; }
+    [data-theme="dark"] .achievement.earned { background: #2d2a0f; }
+    .achievement .ach-icon { font-size: 32px; filter: grayscale(1) opacity(.35); transition: filter .3s; }
+    .achievement.earned .ach-icon { filter: none; }
+    .achievement .ach-name { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .achievement.earned .ach-name { color: var(--text); }
+    .achievement .ach-desc { font-size: 10px; color: var(--muted); line-height: 1.4; }
+
+    body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background .2s, color .2s; }
+
+    /* ── HEADER ── */
+    header { background: var(--primary); color: #fff; padding: 16px 24px; display: flex; align-items: center; gap: 14px; }
+    header .logo { font-size: 28px; }
+    header h1 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+    header p  { font-size: 12px; opacity: .75; }
+
+    /* ── NAV ── */
+    nav { background: #fff; border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; }
+    nav button { flex-shrink: 0; padding: 14px 20px; background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: all .2s; }
+    nav button.active, nav button:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── MAIN ── */
+    main { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+    section { display: none; }
+    section.active { display: block; }
+
+    /* ── CARDS ── */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--primary); }
+    .card h3 { font-size: 14px; font-weight: 600; margin: 14px 0 8px; }
+    .card p  { font-size: 13.5px; line-height: 1.65; color: var(--text); margin-bottom: 8px; }
+
+    /* ── BADGE ── */
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+    .badge-green  { background: #dcfce7; color: #15803d; }
+    .badge-yellow { background: #fef9c3; color: #a16207; }
+
+    /* ── PROGRESS HOME ── */
+    .progress-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 12px; }
+    .prog-card { background: var(--bg); border-radius: 8px; padding: 14px; text-align: center; border: 1px solid var(--border); }
+    .prog-card .num { font-size: 28px; font-weight: 800; color: var(--accent); }
+    .prog-card .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .progress-bar-wrap { background: #e2e8f0; border-radius: 20px; height: 10px; margin: 6px 0 4px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--accent); border-radius: 20px; transition: width .5s; }
+
+    /* ── MODUL ── */
+    .modul-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .modul-tabs button { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: #fff; font-size: 12px; cursor: pointer; font-weight: 600; color: var(--muted); }
+    .modul-tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .modul-content { display: none; }
+    .modul-content.active { display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+    th { background: var(--primary); color: #fff; padding: 8px 12px; text-align: left; }
+    td { padding: 7px 12px; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .step-box { background: #f0f7ff; border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 6px 0; font-size: 13px; }
+    .step-box strong { color: var(--primary); }
+    .tip-box { background: #fffbea; border-left: 4px solid var(--yellow); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 6px 0; font-size: 13px; }
+
+    /* ── KALKULATOR ── */
+    .kalc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 500px) { .kalc-form { grid-template-columns: 1fr; } }
+    .kalc-form label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
+    .kalc-form input { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+    .kalc-form input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 11px 22px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    .btn:hover { background: #1a6ed8; }
+    .btn-outline { background: #fff; color: var(--accent); border: 1.5px solid var(--accent); }
+    .btn-outline:hover { background: #eff6ff; }
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 16px; }
+    .result-item { background: #f0f7ff; border-radius: 8px; padding: 12px; text-align: center; border: 1px solid #bfdbfe; }
+    .result-item .val { font-size: 22px; font-weight: 800; color: var(--accent); }
+    .result-item .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* ── KUIZ ── */
+    .kuiz-q { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+    .kuiz-q .qnum { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .kuiz-q .qtxt { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+    .kuiz-q label { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-bottom: 4px; border: 1px solid var(--border); background: #fff; transition: background .15s; }
+    .kuiz-q label:hover { background: #eff6ff; }
+    .kuiz-q label.correct { background: #dcfce7; border-color: #86efac; }
+    .kuiz-q label.wrong   { background: #fee2e2; border-color: #fca5a5; }
+    .kuiz-q .explanation { margin-top: 8px; padding: 8px 12px; background: #fff; border-left: 3px solid var(--green); border-radius: 0 6px 6px 0; font-size: 12.5px; color: var(--muted); display: none; }
+    .kuiz-q .explanation.show { display: block; }
+    .kuiz-score { text-align: center; padding: 24px; }
+    .kuiz-score .big { font-size: 48px; font-weight: 900; color: var(--accent); }
+    .kuiz-score .label { font-size: 15px; color: var(--muted); }
+
+    /* ── REKOD ── */
+    .rekod-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .rekod-row:last-child { border-bottom: none; }
+    .rekod-row .icon { font-size: 20px; width: 32px; text-align: center; }
+    .rekod-row .info { flex: 1; }
+    .rekod-row .info .title { font-size: 13px; font-weight: 600; }
+    .rekod-row .info .sub   { font-size: 12px; color: var(--muted); }
+    .rekod-row .mark { font-size: 13px; font-weight: 700; }
+    .mark-pass { color: var(--green); }
+    .mark-fail { color: var(--red); }
+    .mark-na   { color: var(--muted); }
+
+    /* ── CHECKLIST ── */
+    .checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .checklist-item:last-child { border-bottom: none; }
+    .checklist-item input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; margin-top: 2px; cursor: pointer; }
+    .checklist-item label { font-size: 13.5px; cursor: pointer; line-height: 1.5; }
+    .checklist-item input:checked + label { text-decoration: line-through; color: var(--muted); }
+    .checklist-pct { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+    /* ── GALERI ── */
+    /* Galeri – info cards */
+    .galeri-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .g-info-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .g-info-card .g-header { padding: 14px 16px 10px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+    .g-info-card .g-icon  { font-size: 26px; line-height: 1; }
+    .g-info-card .g-title { font-size: 14px; font-weight: 700; color: var(--primary); }
+    .g-info-card .g-sub   { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .g-info-card .g-body  { padding: 12px 16px; }
+    .g-info-card table    { font-size: 12.5px; }
+    .g-info-card th       { font-size: 11.5px; }
+    .g-row  { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f0f4f8; font-size: 12.5px; }
+    .g-row:last-child { border-bottom: none; }
+    .g-row .g-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .g-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; margin: 2px 2px 2px 0; }
+    .g-step { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 12.5px; border-bottom: 1px solid #f0f4f8; }
+    .g-step:last-child { border-bottom: none; }
+    .g-step .g-num { background: var(--accent); color: #fff; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+
+    /* misc */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .alert-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #9a3412; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🧵</div>
+  <div>
+    <h1>Dashboard SFP10153</h1>
+    <p>Pola Asas Pakaian &nbsp;|&nbsp; Semester 1</p>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('home',this)">🏠 Utama</button>
+  <button onclick="showTab('modul',this)">📚 Modul</button>
+  <button onclick="showTab('kalkulator',this)">📐 Kalkulator</button>
+  <button onclick="showTab('kuiz',this)">✅ Kuiz</button>
+  <button onclick="showTab('rekod',this)">📊 Rekod</button>
+  <button onclick="showTab('checklist',this)">📋 Senarai Semak</button>
+  <button onclick="showTab('galeri',this)">🖼️ Galeri</button>
+  <div class="dark-toggle">
+    <span class="toggle-label" id="dark-lbl">🌙</span>
+    <button class="toggle-track" id="dark-btn" onclick="toggleDark()" title="Tukar Mod Gelap/Terang"></button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════════════
+     TAB 1: UTAMA
+══════════════════════════════════════════════ -->
+<section id="home" class="active">
+  <div class="card">
+    <h2>Selamat Datang! 👋</h2>
+    <p>Dashboard pembelajaran subjek <strong>SFP10153 Pola Asas Pakaian</strong>. Gunakan menu di atas untuk mengakses modul, kuiz, kalkulator dan rekod kemajuan anda.</p>
+  </div>
+
+  <div class="card">
+    <h2>📊 Kemajuan Saya</h2>
+    <div id="home-progress-bar-wrap" style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
+        <span>Senarai Semak Selesai</span>
+        <span id="home-pct-label">0%</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="home-progress-bar" style="width:0%"></div></div>
+    </div>
+    <div class="progress-grid">
+      <div class="prog-card">
+        <div class="num" id="stat-topik">6</div>
+        <div class="lbl">Topik Tersedia</div>
+      </div>
+      <div class="prog-card">
+        <div class="num" id="stat-checklist">0%</div>
+        <div class="lbl">Checklist Siap</div>
+      </div>
+      <div class="prog-card">
+        <div class="num" id="stat-kuiz">—</div>
+        <div class="lbl">Markah Kuiz Terkini</div>
+      </div>
+      <div class="prog-card">
+        <div class="num" id="stat-kalc">—</div>
+        <div class="lbl">Kalkulator Digunakan</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🏆 Lencana Pencapaian</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:4px;">Kumpul semua lencana dengan menyelesaikan setiap aktiviti!</p>
+    <div class="badge-section">
+      <div class="achievement" id="ach-kuiz">
+        <div class="ach-icon">🎯</div>
+        <div class="ach-name">Kuiz Cemerlang</div>
+        <div class="ach-desc">Markah kuiz ≥ 80%</div>
+      </div>
+      <div class="achievement" id="ach-checklist">
+        <div class="ach-icon">✅</div>
+        <div class="ach-name">Pelajar Komited</div>
+        <div class="ach-desc">Checklist 100% siap</div>
+      </div>
+      <div class="achievement" id="ach-kalc">
+        <div class="ach-icon">📐</div>
+        <div class="ach-name">Jurutera Pola</div>
+        <div class="ach-desc">Gunakan kalkulator</div>
+      </div>
+      <div class="achievement" id="ach-all">
+        <div class="ach-icon">🌟</div>
+        <div class="ach-name">Bintang SFP10153</div>
+        <div class="ach-desc">Semua lencana dikumpul!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📌 Topik dalam Subjek Ini</h2>
+    <table>
+      <thead><tr><th>No.</th><th>Topik</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Pengenalan Pola Asas</td><td><span class="badge badge-blue">Teori</span></td></tr>
+        <tr><td>2</td><td>Alatan &amp; Bahan</td><td><span class="badge badge-blue">Teori</span></td></tr>
+        <tr><td>3</td><td>Mengambil Ukuran Badan</td><td><span class="badge badge-yellow">Praktikal</span></td></tr>
+        <tr><td>4</td><td>Jalan Kerja Pola Asas Badan</td><td><span class="badge badge-yellow">Praktikal</span></td></tr>
+        <tr><td>5</td><td>Tanda-tanda Pola</td><td><span class="badge badge-blue">Teori</span></td></tr>
+        <tr><td>6</td><td>Tips &amp; Kesilapan Lazim</td><td><span class="badge badge-green">Rujukan</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     TAB 2: MODUL PEMBELAJARAN
+══════════════════════════════════════════════ -->
+<section id="modul">
+  <div class="card">
+    <h2>📚 Modul Pembelajaran</h2>
+    <div class="modul-tabs">
+      <button class="active" onclick="showModul('m1',this)">1. Pengenalan</button>
+      <button onclick="showModul('m2',this)">2. Alatan</button>
+      <button onclick="showModul('m3',this)">3. Ukuran Badan</button>
+      <button onclick="showModul('m4',this)">4. Jalan Kerja</button>
+      <button onclick="showModul('m5',this)">5. Tanda Pola</button>
+      <button onclick="showModul('m6',this)">6. Tips</button>
+    </div>
+
+    <!-- M1 -->
+    <div class="modul-content active" id="m1">
+      <h3>🔍 Apakah Pola Asas?</h3>
+      <p><strong>Pola asas</strong> (basic pattern / block pattern) ialah templat bentuk badan manusia yang dilukis di atas kertas berdasarkan ukuran sebenar seseorang. Ia adalah asas kepada semua jenis rekaan pakaian.</p>
+      <div class="tip-box">💡 <strong>Analogi:</strong> Pola asas ibarat "acuan roti". Dari satu acuan, boleh hasilkan pelbagai bentuk — begitu juga pola asas boleh diubah suai kepada pelbagai rekaan.</div>
+      <h3>📌 Jenis-jenis Pola Asas</h3>
+      <table>
+        <thead><tr><th>No.</th><th>Jenis</th><th>Bahagian Badan</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Pola Asas Badan (Bodice Block)</td><td>Bahu hingga pinggang</td></tr>
+          <tr><td>2</td><td>Pola Asas Skirt (Skirt Block)</td><td>Pinggang hingga lutut/buku lali</td></tr>
+          <tr><td>3</td><td>Pola Asas Lengan (Sleeve Block)</td><td>Bahu hingga pergelangan tangan</td></tr>
+          <tr><td>4</td><td>Pola Asas Seluar (Trouser Block)</td><td>Bawah badan berbentuk seluar</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box">⚠️ Semester 1 fokus kepada <strong>Pola Asas Badan (Bodice)</strong>.</div>
+    </div>
+
+    <!-- M2 -->
+    <div class="modul-content" id="m2">
+      <h3>🔧 Alatan Mengukur</h3>
+      <table>
+        <thead><tr><th>Alatan</th><th>Kegunaan</th></tr></thead>
+        <tbody>
+          <tr><td>Pita Ukur</td><td>Mengambil ukuran badan (panjang 150cm)</td></tr>
+          <tr><td>Pembaris Lurus</td><td>Melukis garisan lurus</td></tr>
+          <tr><td>French Curve</td><td>Melukis garisan lengkung (leher &amp; armhole)</td></tr>
+          <tr><td>Pembaris L (Set Square)</td><td>Melukis sudut tepat 90°</td></tr>
+        </tbody>
+      </table>
+      <h3>✏️ Alatan Melukis Pola</h3>
+      <table>
+        <thead><tr><th>Alatan</th><th>Kegunaan</th></tr></thead>
+        <tbody>
+          <tr><td>Pensil 2B</td><td>Melukis garisan pola (mudah dipadam)</td></tr>
+          <tr><td>Pemadam</td><td>Memadamkan kesilapan</td></tr>
+          <tr><td>Tracing Wheel</td><td>Memindahkan pola dari satu kertas ke kertas lain</td></tr>
+          <tr><td>Tracing / Carbon Paper</td><td>Kertas untuk memindahkan pola</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box">⚠️ <strong>Jangan</strong> gunakan gunting kain untuk memotong kertas pola!</div>
+    </div>
+
+    <!-- M3 -->
+    <div class="modul-content" id="m3">
+      <h3>📏 Panduan Semasa Diukur</h3>
+      <div class="step-box">✔ Berdiri tegak dan lurus</div>
+      <div class="step-box">✔ Pakai pakaian yang nipis atau pakaian dalam sahaja</div>
+      <div class="step-box">✔ Jangan menahan nafas atau menarik perut</div>
+      <div class="step-box">✔ Minta bantuan rakan untuk ukuran yang sukar dicapai sendiri</div>
+      <h3>📋 8 Ukuran Badan yang Diperlukan</h3>
+      <table>
+        <thead><tr><th>No.</th><th>Nama Ukuran</th><th>Cara Mengambil</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Lilitan Dada (Bust)</td><td>Ukur bahagian paling besar dada, pita selari lantai</td></tr>
+          <tr><td>2</td><td>Lilitan Pinggang (Waist)</td><td>Ukur bahagian paling kecil pinggang</td></tr>
+          <tr><td>3</td><td>Panjang Belakang</td><td>Dari tulang belakang leher hingga pinggang</td></tr>
+          <tr><td>4</td><td>Lebar Belakang</td><td>Dari bahu kiri ke bahu kanan (belakang)</td></tr>
+          <tr><td>5</td><td>Panjang Bahu</td><td>Dari titik leher ke titik bahu</td></tr>
+          <tr><td>6</td><td>Lebar Dada</td><td>Dari bahu kiri ke bahu kanan (hadapan)</td></tr>
+          <tr><td>7</td><td>Panjang Hadapan</td><td>Dari bahu ke pinggang (hadapan)</td></tr>
+          <tr><td>8</td><td>Kedalaman Armhole</td><td>Dari bahu ke ketiak</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- M4 -->
+    <div class="modul-content" id="m4">
+      <h3>⚙️ Ease Allowance</h3>
+      <table>
+        <thead><tr><th>Bahagian</th><th>Tambahan</th></tr></thead>
+        <tbody>
+          <tr><td>Dada (Bust)</td><td>+6 cm</td></tr>
+          <tr><td>Pinggang (Waist)</td><td>+2 cm</td></tr>
+          <tr><td>Armhole</td><td>+1 cm</td></tr>
+        </tbody>
+      </table>
+      <h3>🗺️ 7 Langkah Melukis Pola Asas Belakang</h3>
+      <div class="step-box"><strong>Langkah 1:</strong> Lukis garisan menegak (CB) sepanjang panjang belakang</div>
+      <div class="step-box"><strong>Langkah 2:</strong> Dari titik atas, lukis garisan mendatar bahu &amp; garisan pinggang di bawah</div>
+      <div class="step-box"><strong>Langkah 3:</strong> Ukur ke bawah = Kedalaman Armhole → lukis garisan dada (Bust Line)</div>
+      <div class="step-box"><strong>Langkah 4:</strong> Ukur ke kanan = ½ Lilitan Dada + ease → lukis garisan tepi (Side Seam)</div>
+      <div class="step-box"><strong>Langkah 5:</strong> Lukis garisan bahu: ½ Lebar Belakang + naik 1.5cm, sambung ke panjang bahu</div>
+      <div class="step-box"><strong>Langkah 6:</strong> Lukis garisan leher belakang (French Curve): lebar = ⅓ panjang bahu, dalam = 2cm</div>
+      <div class="step-box"><strong>Langkah 7:</strong> Lukis armhole dari hujung bahu ke garisan dada menggunakan French Curve</div>
+      <div class="tip-box">📌 Label pola: CB, Grain Line, Notch, nama potongan selepas siap</div>
+    </div>
+
+    <!-- M5 -->
+    <div class="modul-content" id="m5">
+      <h3>🏷️ Tanda-tanda Pola Standard</h3>
+      <table>
+        <thead><tr><th>Tanda</th><th>Maksud</th></tr></thead>
+        <tbody>
+          <tr><td><strong>CF</strong></td><td>Centre Front – Tengah Hadapan (biasanya dilipat ke kain)</td></tr>
+          <tr><td><strong>CB</strong></td><td>Centre Back – Tengah Belakang</td></tr>
+          <tr><td><strong>Grain Line ↕</strong></td><td>Arah benang kain – selari dengan tepi kain</td></tr>
+          <tr><td><strong>Notch ▼</strong></td><td>Tanda potong kecil untuk menyambung bahagian pola</td></tr>
+          <tr><td><strong>Fold Line</strong></td><td>Garisan lipatan – tiada jahitan di sini</td></tr>
+          <tr><td><strong>SA</strong></td><td>Seam Allowance – tambahan jahitan (biasanya 1–1.5cm)</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box">💡 Semua tanda mesti dilabel <strong>sebelum</strong> memotong kertas pola!</div>
+    </div>
+
+    <!-- M6 -->
+    <div class="modul-content" id="m6">
+      <h3>✅ Tips Baik</h3>
+      <div class="step-box">1. Sentiasa semak ukuran dua kali sebelum melukis</div>
+      <div class="step-box">2. Gunakan pensil (bukan pen) supaya boleh dipadam</div>
+      <div class="step-box">3. Lukis dengan ringan dahulu, kemudian tebalkan</div>
+      <div class="step-box">4. Label semua bahagian dengan segera</div>
+      <div class="step-box">5. Simpan pola dalam sampul berlabel selepas siap</div>
+      <h3>❌ Kesilapan Lazim Pemula</h3>
+      <table>
+        <thead><tr><th>Kesilapan</th><th>Akibat</th><th>Cara Elak</th></tr></thead>
+        <tbody>
+          <tr><td>Lupa ease allowance</td><td>Pakaian ketat</td><td>Kira semula sebelum lukis</td></tr>
+          <tr><td>Terbalik grain line</td><td>Kain tak jatuh elok</td><td>Semak arah benang dahulu</td></tr>
+          <tr><td>Tidak label pola</td><td>Keliru semasa potong</td><td>Label terus selepas lukis</td></tr>
+          <tr><td>Guna gunting kain</td><td>Gunting rosak</td><td>Guna gunting kertas sahaja</td></tr>
+          <tr><td>Ukuran tidak tepat</td><td>Pola tidak betul</td><td>Ukur dua kali</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     TAB 3: KALKULATOR POLA
+══════════════════════════════════════════════ -->
+<section id="kalkulator">
+  <div class="card">
+    <h2>📐 Kalkulator Pola Asas Badan</h2>
+    <p>Masukkan ukuran badan anda, sistem akan kira ukuran pola secara automatik termasuk ease allowance.</p>
+    <hr class="divider" />
+    <div class="kalc-form">
+      <div>
+        <label for="k_bust">Lilitan Dada (cm)</label>
+        <input type="number" id="k_bust" placeholder="cth: 88" min="50" max="150" />
+      </div>
+      <div>
+        <label for="k_waist">Lilitan Pinggang (cm)</label>
+        <input type="number" id="k_waist" placeholder="cth: 70" min="40" max="130" />
+      </div>
+      <div>
+        <label for="k_back_len">Panjang Belakang (cm)</label>
+        <input type="number" id="k_back_len" placeholder="cth: 40" min="30" max="60" />
+      </div>
+      <div>
+        <label for="k_back_w">Lebar Belakang (cm)</label>
+        <input type="number" id="k_back_w" placeholder="cth: 36" min="25" max="55" />
+      </div>
+      <div>
+        <label for="k_shoulder">Panjang Bahu (cm)</label>
+        <input type="number" id="k_shoulder" placeholder="cth: 13" min="8" max="20" />
+      </div>
+      <div>
+        <label for="k_armhole">Kedalaman Armhole (cm)</label>
+        <input type="number" id="k_armhole" placeholder="cth: 20" min="12" max="30" />
+      </div>
+    </div>
+    <button class="btn" onclick="kiraKalkulator()">🔢 Kira Pola</button>
+    <button class="btn btn-outline" onclick="resetKalkulator()" style="margin-left:8px;">↺ Reset</button>
+
+    <div id="kalc-result" style="display:none; margin-top:20px;">
+      <hr class="divider" />
+      <h3>📋 Keputusan Ukuran Pola</h3>
+      <div class="result-grid" id="kalc-grid"></div>
+      <hr class="divider" />
+      <h3>🗺️ Ukuran Pola Belakang Badan</h3>
+      <div id="kalc-steps"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     TAB 4: KUIZ FORMATIF
+══════════════════════════════════════════════ -->
+<section id="kuiz">
+  <div class="card" id="kuiz-panel">
+    <h2>✅ Kuiz Formatif – Pola Asas Pakaian</h2>
+    <p style="margin-bottom:14px;color:var(--muted);font-size:13px;">10 soalan objektif. Pilih jawapan dan klik <strong>Semak Jawapan</strong>.</p>
+    <div id="kuiz-questions"></div>
+    <button class="btn" onclick="semakKuiz()" id="btn-semak">Semak Jawapan</button>
+  </div>
+  <div class="card" id="kuiz-result-panel" style="display:none;">
+    <div class="kuiz-score">
+      <div class="big" id="kuiz-score-num">0/10</div>
+      <div class="label" id="kuiz-score-label"></div>
+      <br/>
+      <button class="btn" onclick="resetKuiz()">🔄 Cuba Lagi</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     TAB 5: REKOD KEMAJUAN
+══════════════════════════════════════════════ -->
+<section id="rekod">
+  <div class="card">
+    <h2>📊 Rekod Kemajuan Saya</h2>
+    <div id="rekod-list">
+      <div class="rekod-row">
+        <div class="icon">📚</div>
+        <div class="info">
+          <div class="title">Modul Pembelajaran</div>
+          <div class="sub">6 topik tersedia</div>
+        </div>
+        <div class="mark mark-na" id="rek-modul">— belum dibuka</div>
+      </div>
+      <div class="rekod-row">
+        <div class="icon">📐</div>
+        <div class="info">
+          <div class="title">Kalkulator Pola</div>
+          <div class="sub">Pengiraan ease allowance</div>
+        </div>
+        <div class="mark mark-na" id="rek-kalc">— belum digunakan</div>
+      </div>
+      <div class="rekod-row">
+        <div class="icon">✅</div>
+        <div class="info">
+          <div class="title">Kuiz Formatif</div>
+          <div class="sub">10 soalan objektif</div>
+        </div>
+        <div class="mark mark-na" id="rek-kuiz">— belum cuba</div>
+      </div>
+      <div class="rekod-row">
+        <div class="icon">📋</div>
+        <div class="info">
+          <div class="title">Senarai Semak</div>
+          <div class="sub">Semak kefahaman diri</div>
+        </div>
+        <div class="mark mark-na" id="rek-checklist">0% siap</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>💡 Cadangan Topik untuk Ulang Kaji</h2>
+    <div id="rekod-cadangan">
+      <p style="color:var(--muted);font-size:13px;">Cuba kuiz dahulu untuk mendapat cadangan topik yang perlu diperkukuhkan.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     TAB 6: SENARAI SEMAK
+══════════════════════════════════════════════ -->
+<section id="checklist">
+  <div class="card">
+    <h2>📋 Senarai Semak Kefahaman</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Tandakan ✔ item yang sudah anda kuasai.</p>
+
+    <h3>📖 Teori Asas</h3>
+    <div id="cl-teori"></div>
+    <hr class="divider" />
+    <h3>🔧 Alatan &amp; Bahan</h3>
+    <div id="cl-alatan"></div>
+    <hr class="divider" />
+    <h3>📏 Ukuran Badan</h3>
+    <div id="cl-ukuran"></div>
+    <hr class="divider" />
+    <h3>✏️ Lukis Pola</h3>
+    <div id="cl-lukis"></div>
+    <hr class="divider" />
+
+    <div class="checklist-pct">
+      Kemajuan: <strong id="cl-pct-txt">0 / 0 item</strong>
+      <div class="progress-bar-wrap" style="margin-top:6px;"><div class="progress-bar" id="cl-bar" style="width:0%"></div></div>
+    </div>
+    <button class="btn btn-outline" onclick="resetChecklist()" style="margin-top:12px;font-size:13px;">↺ Reset Semua</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     TAB 7: GALERI POLA
+══════════════════════════════════════════════ -->
+<section id="galeri">
+  <div class="card">
+    <h2>📖 Rujukan Visual – Pola Asas Pakaian</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Kad rujukan maklumat penting untuk setiap topik. Klik tab Modul untuk nota lengkap.</p>
+    <div class="galeri-grid">
+
+      <!-- KAD 1: Pola Asas Belakang Badan -->
+      <div class="g-info-card">
+        <div class="g-header">
+          <div class="g-icon">🔵</div>
+          <div>
+            <div class="g-title">Pola Asas Belakang Badan</div>
+            <div class="g-sub">Back Bodice Block — 7 Langkah Utama</div>
+          </div>
+        </div>
+        <div class="g-body">
+          <div class="g-step"><div class="g-num">1</div><div>Lukis garisan menegak <strong>CB</strong> = Panjang Belakang</div></div>
+          <div class="g-step"><div class="g-num">2</div><div>Garisan mendatar: <strong>Bahu</strong> (atas) &amp; <strong>Pinggang</strong> (bawah)</div></div>
+          <div class="g-step"><div class="g-num">3</div><div>Ke bawah = Kedalaman Armhole → <strong>Garisan Dada</strong></div></div>
+          <div class="g-step"><div class="g-num">4</div><div>Ke kanan = ½ Lilitan Dada + ease → <strong>Side Seam</strong></div></div>
+          <div class="g-step"><div class="g-num">5</div><div>Garisan bahu: ½ Lebar Belakang + naik 1.5cm</div></div>
+          <div class="g-step"><div class="g-num">6</div><div>Leher belakang: lebar ⅓ bahu, dalam 2cm <em>(French Curve)</em></div></div>
+          <div class="g-step"><div class="g-num">7</div><div>Armhole dari hujung bahu ke garisan dada <em>(French Curve)</em></div></div>
+        </div>
+      </div>
+
+      <!-- KAD 2: Pola Asas Hadapan Badan -->
+      <div class="g-info-card">
+        <div class="g-header">
+          <div class="g-icon">🟢</div>
+          <div>
+            <div class="g-title">Pola Asas Hadapan Badan</div>
+            <div class="g-sub">Front Bodice Block — Perbezaan dari Belakang</div>
+          </div>
+        </div>
+        <div class="g-body">
+          <table>
+            <thead><tr><th>Bahagian</th><th>Belakang</th><th>Hadapan</th></tr></thead>
+            <tbody>
+              <tr><td>Kedalaman Leher</td><td>2 cm</td><td><strong>7 cm</strong></td></tr>
+              <tr><td>Lebar Leher</td><td>⅓ bahu</td><td>⅓ bahu + 0.5</td></tr>
+              <tr><td>Panjang</td><td>Pjg Belakang</td><td>Pjg Hadapan</td></tr>
+              <tr><td>Dart Dada</td><td>Tiada</td><td><strong>Ada</strong></td></tr>
+              <tr><td>Label Tengah</td><td>CB</td><td><strong>CF</strong></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:8px;padding:6px 10px;background:#eff6ff;border-radius:6px;font-size:12px;color:#1d4ed8;">
+            💡 Dart dada membentuk lekuk 3D bahagian dada
+          </div>
+        </div>
+      </div>
+
+      <!-- KAD 3: Tanda-tanda Pola -->
+      <div class="g-info-card">
+        <div class="g-header">
+          <div class="g-icon">🏷️</div>
+          <div>
+            <div class="g-title">Tanda-tanda Pola Standard</div>
+            <div class="g-sub">Mesti dilabel sebelum gunting</div>
+          </div>
+        </div>
+        <div class="g-body">
+          <div class="g-row"><div class="g-dot" style="background:#1a3c5e"></div><div><strong>CF</strong> — Centre Front (Tengah Hadapan)</div></div>
+          <div class="g-row"><div class="g-dot" style="background:#1a3c5e"></div><div><strong>CB</strong> — Centre Back (Tengah Belakang)</div></div>
+          <div class="g-row"><div class="g-dot" style="background:#2f80ed"></div><div><strong>Grain Line ↕</strong> — Arah benang kain, selari tepi kain</div></div>
+          <div class="g-row"><div class="g-dot" style="background:#7c5cd8"></div><div><strong>Notch ▼</strong> — Tanda sambungan bahagian pola</div></div>
+          <div class="g-row"><div class="g-dot" style="background:#f39c12"></div><div><strong>Fold Line</strong> — Garisan lipatan, tiada jahitan</div></div>
+          <div class="g-row"><div class="g-dot" style="background:#27ae60"></div><div><strong>SA</strong> — Seam Allowance, tambahan 1–1.5cm</div></div>
+        </div>
+      </div>
+
+      <!-- KAD 4: Ease Allowance -->
+      <div class="g-info-card">
+        <div class="g-header">
+          <div class="g-icon">📏</div>
+          <div>
+            <div class="g-title">Ease Allowance (Tambahan Longgar)</div>
+            <div class="g-sub">Tambah pada ukuran sebenar sebelum lukis pola</div>
+          </div>
+        </div>
+        <div class="g-body">
+          <table>
+            <thead><tr><th>Bahagian</th><th>Tambahan</th><th>Tujuan</th></tr></thead>
+            <tbody>
+              <tr><td>Dada (Bust)</td><td><strong style="color:#e74c3c">+6 cm</strong></td><td>Senang bernafas</td></tr>
+              <tr><td>Pinggang (Waist)</td><td><strong style="color:#f39c12">+2 cm</strong></td><td>Senang bergerak</td></tr>
+              <tr><td>Armhole</td><td><strong style="color:#27ae60">+1 cm</strong></td><td>Senang angkat tangan</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:8px;padding:6px 10px;background:#fef9c3;border-radius:6px;font-size:12px;color:#a16207;">
+            ⚠️ Tanpa ease allowance, pakaian akan ketat &amp; susah dipakai
+          </div>
+        </div>
+      </div>
+
+      <!-- KAD 5: Alatan Pola -->
+      <div class="g-info-card">
+        <div class="g-header">
+          <div class="g-icon">🔧</div>
+          <div>
+            <div class="g-title">Alatan Membuat Pola</div>
+            <div class="g-sub">4 alatan ukur + 4 alatan lukis</div>
+          </div>
+        </div>
+        <div class="g-body">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">ALATAN MENGUKUR</div>
+          <div class="g-row"><div class="g-dot" style="background:#2f80ed"></div><div><strong>Pita Ukur</strong> — Mengambil ukuran badan (150cm)</div></div>
+          <div class="g-row"><div class="g-dot" style="background:#2f80ed"></div><div><strong>Pembaris Lurus</strong> — Garisan lurus (30/60cm)</div></div>
+          <div class="g-row"><div class="g-dot" style="background:#2f80ed"></div><div><strong>French Curve</strong> — Garisan lengkung leher &amp; armhole</div></div>
+          <div class="g-row"><div class="g-dot" style="background:#2f80ed"></div><div><strong>Pembaris L</strong> — Sudut tepat 90°</div></div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin:8px 0 4px;">ALATAN MELUKIS</div>
+          <div class="g-row"><div class="g-dot" style="background:#7c5cd8"></div><div><strong>Pensil 2B</strong> — Mudah dipadam</div></div>
+          <div class="g-row"><div class="g-dot" style="background:#7c5cd8"></div><div><strong>Tracing Wheel</strong> — Pindah pola ke kertas lain</div></div>
+          <div style="margin-top:8px;padding:6px 10px;background:#fee2e2;border-radius:6px;font-size:12px;color:#991b1b;">
+            ❌ JANGAN guna gunting kain untuk kertas pola!
+          </div>
+        </div>
+      </div>
+
+      <!-- KAD 6: Jalan Kerja Ringkas -->
+      <div class="g-info-card">
+        <div class="g-header">
+          <div class="g-icon">🗺️</div>
+          <div>
+            <div class="g-title">Carta Alir Jalan Kerja</div>
+            <div class="g-sub">Dari ukuran hingga pola siap</div>
+          </div>
+        </div>
+        <div class="g-body">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div style="background:#dbeafe;border-radius:6px;padding:6px 10px;font-size:12.5px;text-align:center;font-weight:600;color:#1d4ed8;">📏 Ambil &amp; Catat Ukuran Badan</div>
+            <div style="text-align:center;color:#aaa;font-size:14px;">↓</div>
+            <div style="background:#dbeafe;border-radius:6px;padding:6px 10px;font-size:12.5px;text-align:center;font-weight:600;color:#1d4ed8;">🔢 Kira Ease Allowance</div>
+            <div style="text-align:center;color:#aaa;font-size:14px;">↓</div>
+            <div style="background:#dbeafe;border-radius:6px;padding:6px 10px;font-size:12.5px;text-align:center;font-weight:600;color:#1d4ed8;">✏️ Lukis Garisan Asas</div>
+            <div style="text-align:center;color:#aaa;font-size:14px;">↓</div>
+            <div style="background:#dbeafe;border-radius:6px;padding:6px 10px;font-size:12.5px;text-align:center;font-weight:600;color:#1d4ed8;">〰️ Lukis Leher &amp; Armhole</div>
+            <div style="text-align:center;color:#aaa;font-size:14px;">↓</div>
+            <div style="background:#dcfce7;border-radius:6px;padding:6px 10px;font-size:12.5px;text-align:center;font-weight:600;color:#15803d;">🏷️ Label Tanda Pola</div>
+            <div style="text-align:center;color:#aaa;font-size:14px;">↓</div>
+            <div style="background:#fef9c3;border-radius:6px;padding:6px 10px;font-size:12.5px;text-align:center;font-weight:600;color:#a16207;">✂️ Gunting Kertas Pola</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+const state = {
+  kalcUsed: false,
+  kuizScore: null,
+  kuizAttempt: 0,
+  checklistItems: [],
+  activeQuestions: [],   // shuffled subset shown to user
+};
+
+// ════════════════════════════════════════
+// DARK MODE
+// ════════════════════════════════════════
+function toggleDark() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('dark-lbl').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('sfp_dark', isDark ? '0' : '1');
+}
+function initDark() {
+  if (localStorage.getItem('sfp_dark') === '1') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('dark-lbl').textContent = '☀️';
+  }
+}
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function showTab(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'rekod') updateRekod();
+  if (id === 'home') updateHome();
+}
+
+function showModul(id, btn) {
+  document.querySelectorAll('.modul-content').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.modul-tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ════════════════════════════════════════
+// KALKULATOR
+// ════════════════════════════════════════
+function kiraKalkulator() {
+  const bust    = parseFloat(document.getElementById('k_bust').value);
+  const waist   = parseFloat(document.getElementById('k_waist').value);
+  const backLen = parseFloat(document.getElementById('k_back_len').value);
+  const backW   = parseFloat(document.getElementById('k_back_w').value);
+  const shoulder= parseFloat(document.getElementById('k_shoulder').value);
+  const armhole = parseFloat(document.getElementById('k_armhole').value);
+
+  if ([bust,waist,backLen,backW,shoulder,armhole].some(isNaN)) {
+    alert('Sila isi SEMUA ukuran terlebih dahulu!'); return;
+  }
+
+  const bustPola  = bust + 6;
+  const waistPola = waist + 2;
+  const halfBust  = bustPola / 2;
+  const halfBackW = backW / 2;
+  const neckW     = +(shoulder / 3).toFixed(1);
+  const neckD_back = 2;
+  const neckD_front= 7;
+
+  const grid = document.getElementById('kalc-grid');
+  grid.innerHTML = `
+    <div class="result-item"><div class="val">${bustPola}</div><div class="lbl">Lilitan Dada + Ease (cm)</div></div>
+    <div class="result-item"><div class="val">${waistPola}</div><div class="lbl">Lilitan Pinggang + Ease (cm)</div></div>
+    <div class="result-item"><div class="val">${halfBust}</div><div class="lbl">½ Lilitan Dada Pola (cm)</div></div>
+    <div class="result-item"><div class="val">${halfBackW}</div><div class="lbl">½ Lebar Belakang (cm)</div></div>
+    <div class="result-item"><div class="val">${neckW}</div><div class="lbl">Lebar Leher (⅓ Bahu) (cm)</div></div>
+    <div class="result-item"><div class="val">${armhole}</div><div class="lbl">Kedalaman Armhole (cm)</div></div>
+  `;
+
+  const steps = document.getElementById('kalc-steps');
+  steps.innerHTML = `
+    <div class="step-box"><strong>Langkah 1:</strong> Lukis CB sepanjang <strong>${backLen} cm</strong></div>
+    <div class="step-box"><strong>Langkah 2:</strong> Garisan bahu (atas) &amp; garisan pinggang (bawah)</div>
+    <div class="step-box"><strong>Langkah 3:</strong> Dari atas, ukur ke bawah <strong>${armhole} cm</strong> → garisan dada</div>
+    <div class="step-box"><strong>Langkah 4:</strong> Dari CB, ukur ke kanan <strong>${halfBust} cm</strong> → garisan tepi</div>
+    <div class="step-box"><strong>Langkah 5:</strong> Garisan bahu: ½ lebar belakang = <strong>${halfBackW} cm</strong>, naik 1.5cm, sambung ke panjang bahu <strong>${shoulder} cm</strong></div>
+    <div class="step-box"><strong>Langkah 6:</strong> Leher belakang — lebar: <strong>${neckW} cm</strong>, dalam: <strong>${neckD_back} cm</strong> (French Curve)</div>
+    <div class="step-box"><strong>Langkah 7:</strong> Lukis armhole dari hujung bahu ke garisan dada (French Curve)</div>
+    <div class="tip-box">📌 Leher <strong>hadapan</strong>: lebar = <strong>${(+neckW+0.5).toFixed(1)} cm</strong>, dalam = <strong>${neckD_front} cm</strong></div>
+  `;
+
+  document.getElementById('kalc-result').style.display = 'block';
+  state.kalcUsed = true;
+  document.getElementById('stat-kalc').textContent = '✔';
+  updateBadges();
+}
+
+function resetKalkulator() {
+  ['k_bust','k_waist','k_back_len','k_back_w','k_shoulder','k_armhole'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('kalc-result').style.display = 'none';
+}
+
+// ════════════════════════════════════════
+// KUIZ
+// ════════════════════════════════════════
+// Bank soalan: 20 soalan, 10 diambil rawak setiap kali
+const bankSoalan = [
+  { q: "Apakah yang dimaksudkan dengan pola asas?",
+    opts: ["Rekaan pakaian yang sudah siap","Templat bentuk badan yang dilukis berdasarkan ukuran sebenar","Kain yang telah dipotong mengikut saiz","Lukisan fesyen pakaian"],
+    ans: 1, tip: "Pola asas = templat bentuk badan berdasarkan ukuran sebenar.", topic: "Pengenalan Pola Asas" },
+  { q: "Alatan manakah digunakan untuk melukis garisan lengkung seperti lubang leher dan armhole?",
+    opts: ["Pembaris Lurus","Pita Ukur","French Curve","Pembaris L"],
+    ans: 2, tip: "French Curve direka khas untuk garisan lengkung tidak sekata.", topic: "Alatan & Bahan" },
+  { q: "Berapakah ease allowance yang perlu ditambah pada ukuran lilitan dada?",
+    opts: ["2 cm","4 cm","6 cm","8 cm"],
+    ans: 2, tip: "Ease allowance dada = +6cm supaya pemakai selesa bergerak.", topic: "Kalkulator / Ease Allowance" },
+  { q: "Apakah nama garisan yang menunjukkan arah benang kain pada pola?",
+    opts: ["Fold Line","Grain Line","Centre Front","Seam Allowance"],
+    ans: 1, tip: "Grain Line mestilah selari dengan tepi kain.", topic: "Tanda-tanda Pola" },
+  { q: "Jika lilitan dada = 92cm, berapakah ukuran pola setelah ditambah ease allowance?",
+    opts: ["90 cm","92 cm","94 cm","98 cm"],
+    ans: 3, tip: "92 + 6 = 98 cm.", topic: "Kalkulator / Ease Allowance" },
+  { q: "Apakah fungsi tanda notch (▼) pada pola pakaian?",
+    opts: ["Menandakan bahagian yang perlu dilipat","Menandakan arah benang kain","Tanda sambungan untuk menyatukan bahagian pola","Menandakan tambahan jahitan"],
+    ans: 2, tip: "Notch digunakan untuk memastikan sambungan pola yang tepat.", topic: "Tanda-tanda Pola" },
+  { q: "Berapakah kedalaman garisan leher hadapan pola asas badan?",
+    opts: ["2 cm","5 cm","7 cm","10 cm"],
+    ans: 2, tip: "Leher hadapan lebih dalam (7cm) berbanding leher belakang (2cm).", topic: "Jalan Kerja Pola" },
+  { q: "Apakah tujuan dart dada pada pola hadapan badan?",
+    opts: ["Memperlebar bahagian pinggang","Membentuk bentuk tiga dimensi bahagian dada","Memendekkan panjang pola","Menambah seam allowance"],
+    ans: 1, tip: "Dart dada menghasilkan bentuk 3D yang mengikut lekuk badan wanita.", topic: "Jalan Kerja Pola" },
+  { q: "Alatan manakah yang TIDAK sesuai digunakan untuk memotong kertas pola?",
+    opts: ["Pensil 2B","French Curve","Gunting Kain","Pita Ukur"],
+    ans: 2, tip: "Gunting kain hanya untuk kain — gunakan gunting kertas untuk pola.", topic: "Alatan & Bahan" },
+  { q: "Apakah langkah PERTAMA dalam jalan kerja membuat pola asas badan?",
+    opts: ["Memotong kertas pola","Melukis garisan leher","Mengambil dan mencatat ukuran badan","Melukis armhole"],
+    ans: 2, tip: "Ukuran badan yang tepat adalah asas kepada pola yang betul.", topic: "Jalan Kerja Pola" },
+  // ── 10 SOALAN TAMBAHAN ──
+  { q: "Berapakah ease allowance yang ditambah pada ukuran lilitan pinggang?",
+    opts: ["1 cm","2 cm","4 cm","6 cm"],
+    ans: 1, tip: "Ease allowance pinggang = +2cm supaya senang bergerak.", topic: "Kalkulator / Ease Allowance" },
+  { q: "Apakah maksud 'CB' pada pola pakaian?",
+    opts: ["Centre Bodice","Centre Back","Cut Back","Corner Base"],
+    ans: 1, tip: "CB = Centre Back (Tengah Belakang) — garisan tengah bahagian belakang pola.", topic: "Tanda-tanda Pola" },
+  { q: "Apakah maksud 'CF' pada pola pakaian?",
+    opts: ["Centre Front","Cut Fabric","Corner Front","Curved Front"],
+    ans: 0, tip: "CF = Centre Front (Tengah Hadapan) — biasanya garisan lipatan kain.", topic: "Tanda-tanda Pola" },
+  { q: "Berapa ukuran ease allowance untuk armhole?",
+    opts: ["+0.5 cm","+1 cm","+2 cm","+3 cm"],
+    ans: 1, tip: "Ease allowance armhole = +1cm supaya lengan boleh diangkat.", topic: "Kalkulator / Ease Allowance" },
+  { q: "Apakah alatan yang digunakan untuk melukis sudut tepat 90° pada pola?",
+    opts: ["French Curve","Pita Ukur","Pembaris L (Set Square)","Tracing Wheel"],
+    ans: 2, tip: "Pembaris L atau Set Square direka untuk melukis sudut tepat 90°.", topic: "Alatan & Bahan" },
+  { q: "Apakah kegunaan tracing wheel dalam membuat pola?",
+    opts: ["Memotong kain","Memindahkan pola dari satu kertas ke kertas lain","Melukis garisan lengkung","Mengukur lilitan badan"],
+    ans: 1, tip: "Tracing wheel digunakan bersama carbon paper untuk memindahkan garisan pola.", topic: "Alatan & Bahan" },
+  { q: "Berapa banyak ukuran badan yang diperlukan untuk membuat pola asas badan?",
+    opts: ["4 ukuran","6 ukuran","8 ukuran","10 ukuran"],
+    ans: 2, tip: "8 ukuran badan diperlukan: dada, pinggang, panjang belakang, lebar belakang, panjang bahu, lebar dada, panjang hadapan, kedalaman armhole.", topic: "Mengambil Ukuran Badan" },
+  { q: "Bagaimanakah cara mengambil ukuran lilitan dada dengan betul?",
+    opts: ["Pita ukur diikat ketat di dada","Pita ukur selari lantai di bahagian paling besar dada","Pita ukur dari bahu ke pinggang","Pita ukur dari ketiak ke ketiak"],
+    ans: 1, tip: "Pita ukur mesti selari lantai dan diletakkan di bahagian paling besar dada.", topic: "Mengambil Ukuran Badan" },
+  { q: "Apakah beza panjang kedalaman leher belakang dan leher hadapan?",
+    opts: ["Sama sahaja (2 cm)","Belakang 2cm, Hadapan 7cm","Belakang 7cm, Hadapan 2cm","Belakang 5cm, Hadapan 5cm"],
+    ans: 1, tip: "Leher belakang = 2cm (cetek), leher hadapan = 7cm (lebih dalam).", topic: "Jalan Kerja Pola" },
+  { q: "Apakah tujuan 'Fold Line' pada pola pakaian?",
+    opts: ["Menandakan jahitan sisi","Garisan tempat kain dilipat — tiada jahitan di sana","Menandakan dart","Menandakan arah gunting"],
+    ans: 1, tip: "Fold Line = garisan lipatan kain. Bahagian ini tidak dipotong, hanya dilipat.", topic: "Tanda-tanda Pola" },
+];
+
+// shuffle array Fisher-Yates
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildKuiz() {
+  // Ambil 10 soalan rawak dari bank 20 soalan
+  state.activeQuestions = shuffle(bankSoalan).slice(0, 10);
+  const container = document.getElementById('kuiz-questions');
+  container.innerHTML = '';
+  state.activeQuestions.forEach((s, i) => {
+    const optsHTML = s.opts.map((o, j) => `
+      <label id="lbl-${i}-${j}">
+        <input type="radio" name="q${i}" value="${j}" /> ${String.fromCharCode(65+j)}. ${o}
+      </label>`).join('');
+    container.innerHTML += `
+      <div class="kuiz-q">
+        <div class="qnum">SOALAN ${i+1} / 10 &nbsp;•&nbsp; <span style="color:var(--accent)">${s.topic}</span></div>
+        <div class="qtxt">${s.q}</div>
+        ${optsHTML}
+        <div class="explanation" id="exp-${i}">💡 ${s.tip}</div>
+      </div>`;
+  });
+  document.getElementById('kuiz-panel').style.display = 'block';
+  document.getElementById('kuiz-result-panel').style.display = 'none';
+  document.getElementById('btn-semak').style.display = 'inline-block';
+}
+
+function semakKuiz() {
+  let score = 0;
+  const weak = [];
+  state.activeQuestions.forEach((s, i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const val = sel ? parseInt(sel.value) : -1;
+    s.opts.forEach((_, j) => {
+      const lbl = document.getElementById(`lbl-${i}-${j}`);
+      lbl.classList.remove('correct','wrong');
+      if (j === s.ans) lbl.classList.add('correct');
+      else if (j === val && val !== s.ans) lbl.classList.add('wrong');
+    });
+    document.getElementById(`exp-${i}`).classList.add('show');
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(r => r.disabled = true);
+    if (val === s.ans) score++;
+    else weak.push(s.topic);
+  });
+
+  state.kuizScore = score;
+  state.kuizAttempt++;
+  document.getElementById('btn-semak').style.display = 'none';
+
+  const pct = Math.round(score / 10 * 100);
+  const label = pct >= 80 ? '🎉 Cemerlang! Teruskan!' : pct >= 60 ? '👍 Baik! Ulang kaji topik yang salah.' : '📖 Perlu banyak ulang kaji. Jangan putus asa!';
+  document.getElementById('kuiz-score-num').textContent = `${score} / 10`;
+  document.getElementById('kuiz-score-label').textContent = label;
+  document.getElementById('kuiz-result-panel').style.display = 'block';
+  document.getElementById('stat-kuiz').textContent = `${score}/10`;
+
+  if (weak.length > 0) {
+    const weakTopics = [...new Set(weak)];
+    localStorage.setItem('sfp_weak', JSON.stringify(weakTopics));
+  } else {
+    localStorage.setItem('sfp_weak', '[]');
+  }
+  localStorage.setItem('sfp_kuiz', `${score}/10`);
+  updateRekod();
+  updateBadges();
+}
+
+function resetKuiz() {
+  document.getElementById('kuiz-result-panel').style.display = 'none';
+  buildKuiz();
+}
+
+// ════════════════════════════════════════
+// CHECKLIST
+// ════════════════════════════════════════
+const checklistData = {
+  'cl-teori': [
+    "Saya faham definisi pola asas (basic pattern)",
+    "Saya boleh nyatakan 4 jenis pola asas",
+    "Saya faham kepentingan ease allowance",
+    "Saya tahu perbezaan pola hadapan dan belakang badan",
+  ],
+  'cl-alatan': [
+    "Saya kenal alatan mengukur: pita ukur, pembaris lurus, French Curve, pembaris L",
+    "Saya tahu kegunaan setiap alatan",
+    "Saya faham alatan melukis pola: pensil 2B, tracing wheel",
+    "Saya tahu bahan kertas pola yang digunakan",
+  ],
+  'cl-ukuran': [
+    "Saya boleh mengambil lilitan dada dengan betul",
+    "Saya boleh mengambil lilitan pinggang dengan betul",
+    "Saya boleh mengambil panjang belakang & panjang hadapan",
+    "Saya boleh mengambil kedalaman armhole",
+    "Saya boleh rekod 8 ukuran badan dalam jadual",
+  ],
+  'cl-lukis': [
+    "Saya boleh lukis garisan asas (menegak & mendatar)",
+    "Saya boleh kira ease allowance untuk dada & pinggang",
+    "Saya boleh lukis garisan leher belakang (French Curve)",
+    "Saya boleh lukis armhole menggunakan French Curve",
+    "Saya faham tanda pola: CF, CB, Grain Line, Notch, Fold Line, SA",
+  ],
+};
+
+function buildChecklist() {
+  let total = 0;
+  Object.entries(checklistData).forEach(([containerId, items]) => {
+    const c = document.getElementById(containerId);
+    c.innerHTML = '';
+    items.forEach((text, idx) => {
+      const key = `sfp_cl_${containerId}_${idx}`;
+      const checked = localStorage.getItem(key) === '1';
+      c.innerHTML += `
+        <div class="checklist-item">
+          <input type="checkbox" id="${key}" ${checked ? 'checked' : ''} onchange="toggleCheck(this,'${key}')" />
+          <label for="${key}">${text}</label>
+        </div>`;
+      total++;
+    });
+  });
+  state.checklistItems = total;
+  updateChecklistPct();
+}
+
+function toggleCheck(el, key) {
+  localStorage.setItem(key, el.checked ? '1' : '0');
+  updateChecklistPct();
+  updateHome();
+}
+
+function updateChecklistPct() {
+  let done = 0, total = 0;
+  Object.entries(checklistData).forEach(([containerId, items]) => {
+    items.forEach((_, idx) => {
+      const key = `sfp_cl_${containerId}_${idx}`;
+      if (localStorage.getItem(key) === '1') done++;
+      total++;
+    });
+  });
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const bar = document.getElementById('cl-bar');
+  if (bar) bar.style.width = pct + '%';
+  const txt = document.getElementById('cl-pct-txt');
+  if (txt) txt.textContent = `${done} / ${total} item (${pct}%)`;
+  document.getElementById('stat-checklist').textContent = pct + '%';
+  document.getElementById('rek-checklist').textContent = pct + '% siap';
+  document.getElementById('rek-checklist').className = 'mark ' + (pct >= 80 ? 'mark-pass' : pct >= 40 ? 'mark-na' : 'mark-fail');
+  localStorage.setItem('sfp_cl_pct', pct);
+}
+
+function resetChecklist() {
+  if (!confirm('Reset semua senarai semak?')) return;
+  Object.entries(checklistData).forEach(([containerId, items]) => {
+    items.forEach((_, idx) => {
+      localStorage.removeItem(`sfp_cl_${containerId}_${idx}`);
+    });
+  });
+  buildChecklist();
+  updateHome();
+}
+
+// ════════════════════════════════════════
+// REKOD
+// ════════════════════════════════════════
+function updateRekod() {
+  // Kuiz
+  const kuizSaved = localStorage.getItem('sfp_kuiz');
+  const rkKuiz = document.getElementById('rek-kuiz');
+  if (kuizSaved) {
+    const [s, t] = kuizSaved.split('/').map(Number);
+    const pct = Math.round(s / t * 100);
+    rkKuiz.textContent = kuizSaved + ' (' + pct + '%)';
+    rkKuiz.className = 'mark ' + (pct >= 60 ? 'mark-pass' : 'mark-fail');
+  }
+  // Kalc
+  const rkKalc = document.getElementById('rek-kalc');
+  if (state.kalcUsed) { rkKalc.textContent = 'Sudah digunakan'; rkKalc.className = 'mark mark-pass'; }
+  // Cadangan
+  const weak = JSON.parse(localStorage.getItem('sfp_weak') || '[]');
+  const cad = document.getElementById('rekod-cadangan');
+  if (weak.length > 0) {
+    cad.innerHTML = '<p style="font-size:13px;margin-bottom:8px;color:var(--muted);">Berdasarkan keputusan kuiz anda, ulang kaji topik berikut:</p>' +
+      weak.map(t => `<div class="step-box">📖 ${t}</div>`).join('');
+  } else if (kuizSaved) {
+    cad.innerHTML = '<p style="color:var(--green);font-size:13px;">🎉 Semua topik dikuasai dengan baik!</p>';
+  }
+}
+
+// ════════════════════════════════════════
+// HOME UPDATE
+// ════════════════════════════════════════
+function updateHome() {
+  const pct = parseInt(localStorage.getItem('sfp_cl_pct') || '0');
+  const bar = document.getElementById('home-progress-bar');
+  if (bar) { bar.style.width = pct + '%'; }
+  const lbl = document.getElementById('home-pct-label');
+  if (lbl) lbl.textContent = pct + '%';
+  document.getElementById('stat-checklist').textContent = pct + '%';
+  const kuiz = localStorage.getItem('sfp_kuiz');
+  if (kuiz) document.getElementById('stat-kuiz').textContent = kuiz;
+  if (state.kalcUsed) document.getElementById('stat-kalc').textContent = '✔';
+  updateBadges();
+}
+
+// ════════════════════════════════════════
+// BADGE PENCAPAIAN
+// ════════════════════════════════════════
+function updateBadges() {
+  const kuizSaved = localStorage.getItem('sfp_kuiz');
+  const clPct     = parseInt(localStorage.getItem('sfp_cl_pct') || '0');
+
+  let kuizPass = false;
+  if (kuizSaved) {
+    const [s, t] = kuizSaved.split('/').map(Number);
+    kuizPass = Math.round(s / t * 100) >= 80;
+  }
+  const clPass   = clPct >= 100;
+  const kalcPass = state.kalcUsed;
+
+  const set = (id, earned) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('earned', earned);
+  };
+
+  set('ach-kuiz',      kuizPass);
+  set('ach-checklist', clPass);
+  set('ach-kalc',      kalcPass);
+  set('ach-all',       kuizPass && clPass && kalcPass);
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+initDark();
+buildKuiz();
+buildChecklist();
+updateHome();
+</script>
+
+</body>
+</html>
